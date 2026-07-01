@@ -44,16 +44,42 @@ flutter run
 
 ## Configurar el ícono de la app (tu foto)
 
-1. Reemplaza `assets/icon/icon.png` con tu foto real (cuadrada, idealmente
-   1024x1024 px).
-2. Ejecuta:
+El ícono YA está configurado con la foto real de Luis en `assets/icon/icon.png`
+y `flutter_launcher_icons` ya apunta a ese archivo en `pubspec.yaml`. Solo
+falta generarlo en tu máquina:
 
 ```bash
 flutter pub get
 dart run flutter_launcher_icons
 ```
 
-Esto generará automáticamente los íconos para Android e iOS con tu foto.
+Esto reemplaza automáticamente los íconos de Android e iOS con la foto.
+
+## Poner el nombre "Herramientas Luis" en el launcher del celular
+
+El nombre visible de la app en el launcher (debajo del ícono) **no** sale
+de `pubspec.yaml` ni de `main.dart` — sale de un archivo nativo que se
+genera cuando corres `flutter create .`. Después de correr ese comando,
+edita lo siguiente:
+
+**Android** — abre `android/app/src/main/AndroidManifest.xml` y busca la
+línea `android:label`, cámbiala por:
+
+```xml
+android:label="Herramientas Luis"
+```
+
+**iOS** (si vas a compilar para iPhone) — abre `ios/Runner/Info.plist` y
+cambia el valor de `CFBundleDisplayName` (y `CFBundleName` si existe) por:
+
+```xml
+<key>CFBundleDisplayName</key>
+<string>Herramientas Luis</string>
+```
+
+Después de cualquiera de estos cambios, vuelve a correr `flutter run` para
+ver el nombre nuevo reflejado (a veces hay que desinstalar la app del
+emulador primero para que refresque el nombre y el ícono).
 
 ## Configurar la vista "Acerca de mí"
 

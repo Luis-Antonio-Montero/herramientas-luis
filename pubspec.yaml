@@ -1,5 +1,5 @@
-name: itla_multi_app
-description: "Aplicacion multifuncion Flutter - Tarea ITLA (genero, edad, universidades, clima, pokemon, wordpress)"
+name: herramientas_luis
+description: "Herramientas Luis - App multifuncion Flutter (genero, edad, universidades, clima, pokemon, wordpress)"
 publish_to: 'none'
 version: 1.0.0+1
 
