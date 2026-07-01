@@ -1,0 +1,105 @@
+# ITLA Multi App (Flutter)
+
+Aplicación Flutter con 8 vistas que consumen distintas APIs públicas, hecha
+para la tarea del curso. Requiere **Flutter SDK** + **Visual Studio Code**
+(extensiones Flutter y Dart).
+
+## Vistas incluidas
+
+| # | Vista | Descripción | API |
+|---|-------|-------------|-----|
+| 1 | Home | Foto de caja de herramientas + menú de navegación | — |
+| 2 | Género | Predice el género según el nombre (azul = masculino, rosa = femenino) | `api.genderize.io` |
+| 3 | Edad | Predice la edad y la categoriza en Joven / Adulto / Anciano con imagen | `api.agify.io` |
+| 4 | Universidades | Lista universidades por país (nombre, dominio, sitio web) | `adamix.net/proxy.php` |
+| 5 | Clima RD | Clima actual de Santo Domingo para el día en curso | `api.open-meteo.com` (sin API key) |
+| 6 | Pokémon | Foto, experiencia base, habilidades y sonido (cry) | `pokeapi.co` |
+| 7 | Noticias WordPress | Logo, título y resumen de las 3 últimas noticias + link "Visitar" | WP REST API (`/wp-json/wp/v2/posts`) |
+| 8 | Acerca de mí | Foto y datos de contacto | — |
+
+## Requisitos previos
+
+- Flutter SDK instalado (`flutter --version`)
+- Visual Studio Code con las extensiones **Flutter** y **Dart**
+- Un emulador Android/iOS o dispositivo físico conectado
+
+## Cómo correr el proyecto
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Configurar el ícono de la app (tu foto)
+
+1. Reemplaza `assets/icon/icon.png` con tu foto real (cuadrada, idealmente
+   1024x1024 px).
+2. Ejecuta:
+
+```bash
+flutter pub get
+dart run flutter_launcher_icons
+```
+
+Esto generará automáticamente los íconos para Android e iOS con tu foto.
+
+## Configurar la vista "Acerca de mí"
+
+Edita `lib/screens/about_screen.dart` y reemplaza:
+- Nombre completo
+- Descripción
+- Correo, teléfono, LinkedIn, GitHub
+
+## Configurar la vista de WordPress (punto 7)
+
+Edita `lib/screens/wordpress_screen.dart` y cambia la constante `_baseUrl`
+por el sitio WordPress que publicaste en el foro del curso (debe tener la
+REST API habilitada, es decir, responder en `TU_SITIO/wp-json/wp/v2/posts`).
+
+```dart
+static const _baseUrl = 'https://tu-sitio-wordpress.com';
+```
+
+No olvides publicar la URL del sitio elegido en el foro:
+https://aulavirtual.itla.edu.do/mod/forum/view.php?id=101978
+
+## Estructura del proyecto
+
+```
+lib/
+  main.dart                     # Rutas y tema
+  services/
+    api_service.dart            # Todas las llamadas HTTP a las APIs
+  widgets/
+    common_widgets.dart         # Botón de carga y mensaje de error reutilizables
+  screens/
+    home_screen.dart            # Vista 1
+    gender_screen.dart          # Vista 2
+    age_screen.dart             # Vista 3
+    universities_screen.dart    # Vista 4
+    weather_screen.dart         # Vista 5
+    pokemon_screen.dart         # Vista 6
+    wordpress_screen.dart       # Vista 7
+    about_screen.dart           # Vista 8
+assets/
+  icon/icon.png                 # Ícono de la app (reemplazar por tu foto)
+```
+
+## Subir a un controlador de versiones (GitHub)
+
+El repositorio ya está inicializado localmente con `git init` y un commit
+inicial. Para subirlo a GitHub:
+
+```bash
+git remote add origin https://github.com/TU_USUARIO/itla-multi-app.git
+git branch -M main
+git push -u origin main
+```
+
+## Notas técnicas
+
+- El clima usa **Open-Meteo**, que no requiere API key, con las coordenadas
+  de Santo Domingo (18.4861, -69.9312).
+- El sonido de Pokémon usa el paquete `audioplayers` reproduciendo la URL de
+  `cries.latest` que entrega PokeAPI.
+- Los enlaces (universidades, noticias, contacto) se abren con `url_launcher`.

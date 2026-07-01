@@ -1,0 +1,39 @@
+name: itla_multi_app
+description: "Aplicacion multifuncion Flutter - Tarea ITLA (genero, edad, universidades, clima, pokemon, wordpress)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  http: ^1.2.1
+  url_launcher: ^6.2.5
+  audioplayers: ^6.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.13.1
+
+# ---------------------------------------------------------------------------
+# Icono de la app: reemplaza assets/icon/icon.png con TU foto (cuadrada,
+# 1024x1024 idealmente) y luego corre:
+#   flutter pub get
+#   flutter pub run flutter_launcher_icons
+# ---------------------------------------------------------------------------
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icon/icon.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/icon.png
+    - assets/images/
