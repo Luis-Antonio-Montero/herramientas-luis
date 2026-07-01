@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'theme/app_theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/gender_screen.dart';
 import 'screens/age_screen.dart';
@@ -19,16 +20,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ITLA Multi App',
+      title: 'TOOLBOX — Kit multifunción',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(centerTitle: true),
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
-      ),
+      theme: AppTheme.dark,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.dark,
       initialRoute: '/',
       routes: {
         '/': (_) => const HomeScreen(),

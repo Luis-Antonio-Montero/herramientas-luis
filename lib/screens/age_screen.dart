@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
 class AgeScreen extends StatefulWidget {
@@ -36,40 +37,31 @@ class _AgeScreenState extends State<AgeScreen> {
     }
   }
 
-  ({String label, IconData icon, Color color, String imageUrl}) _categorize(
-      int? age) {
+  ({String label, IconData icon, Color color}) _categorize(int? age) {
     if (age == null) {
       return (
-        label: 'Desconocido',
-        icon: Icons.help_outline,
-        color: Colors.grey,
-        imageUrl:
-            'https://images.unsplash.com/photo-1502691876148-a84978e59af8?auto=format&fit=crop&w=500&q=60',
+        label: 'DESCONOCIDO',
+        icon: Icons.help_outline_rounded,
+        color: AppColors.textMuted,
       );
     }
     if (age < 18) {
       return (
-        label: 'Joven',
-        icon: Icons.face,
-        color: Colors.green,
-        imageUrl:
-            'https://images.unsplash.com/photo-1503457574465-52c1e5a2d3b8?auto=format&fit=crop&w=500&q=60',
+        label: 'JOVEN',
+        icon: Icons.emoji_emotions_rounded,
+        color: AppColors.teal,
       );
     } else if (age < 60) {
       return (
-        label: 'Adulto',
-        icon: Icons.person,
-        color: Colors.blue,
-        imageUrl:
-            'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=500&q=60',
+        label: 'ADULTO',
+        icon: Icons.work_rounded,
+        color: AppColors.amber,
       );
     } else {
       return (
-        label: 'Anciano',
-        icon: Icons.elderly,
-        color: Colors.brown,
-        imageUrl:
-            'https://images.unsplash.com/photo-1447875569463-2c1e5a1c3e2c?auto=format&fit=crop&w=500&q=60',
+        label: 'ANCIANO',
+        icon: Icons.elderly_rounded,
+        color: const Color(0xFFB08BFF),
       );
     }
   }
@@ -80,82 +72,87 @@ class _AgeScreenState extends State<AgeScreen> {
     final cat = _categorize(age);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Predicción de edad')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: ListView(
-          children: [
-            TextField(
-              controller: _controller,
-              decoration: const InputDecoration(
-                labelText: 'Nombre de la persona',
-                hintText: 'Ej. Meelad',
-                prefixIcon: Icon(Icons.person_outline),
-              ),
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(),
+      appBar: AppBar(title: const Text('Edad')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+        children: [
+          const ToolHeader(
+            code: 'N.02 · AGIFY.IO',
+            title: 'Estimador de edad',
+            subtitle:
+                'A partir de un nombre, la API calcula la edad más probable y '
+                'la clasifica por etapa de vida.',
+            accent: AppColors.teal,
+          ),
+          const SizedBox(height: 22),
+          TextField(
+            controller: _controller,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: const InputDecoration(
+              labelText: 'Nombre de la persona',
+              hintText: 'Ej. Meelad',
+              prefixIcon: Icon(Icons.person_outline),
             ),
-            const SizedBox(height: 16),
-            LoadingButton(
-              isLoading: _loading,
-              label: 'Predecir edad',
-              onPressed: _search,
-            ),
-            if (_error != null) ErrorMessage(message: _error!),
-            const SizedBox(height: 20),
-            if (_result != null)
-              Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    Image.network(
-                      cat.imageUrl,
-                      height: 180,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        height: 180,
-                        color: cat.color.withOpacity(.2),
-                        child: Icon(cat.icon, size: 70, color: cat.color),
-                      ),
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _search(),
+          ),
+          const SizedBox(height: 14),
+          LoadingButton(
+            isLoading: _loading,
+            label: 'Predecir edad',
+            onPressed: _search,
+          ),
+          if (_error != null) ErrorMessage(message: _error!),
+          const SizedBox(height: 26),
+          if (_result != null)
+            SpecCard(
+              padding: const EdgeInsets.all(26),
+              child: Column(
+                children: [
+                  Text(
+                    (_result!['name'] ?? '').toString().toUpperCase(),
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(letterSpacing: .5),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: 110,
+                    height: 110,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cat.color.withOpacity(.12),
+                      border:
+                          Border.all(color: cat.color.withOpacity(.5), width: 1.4),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          Text(
-                            _result!['name'] ?? '',
-                            style: const TextStyle(
-                                fontSize: 22, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Icon(cat.icon, size: 50, color: cat.color),
-                          const SizedBox(height: 8),
-                          Text(
-                            cat.label,
-                            style: TextStyle(
-                                fontSize: 20,
-                                color: cat.color,
-                                fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            age != null
-                                ? 'Edad estimada: $age años'
-                                : 'Edad estimada: desconocida',
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ],
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(cat.icon, size: 34, color: cat.color),
+                        const SizedBox(height: 4),
+                        Text(
+                          age != null ? '$age' : '—',
+                          style: AppTheme.tagFont
+                              .copyWith(fontSize: 22, color: cat.color),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 16),
+                  CatalogTag(code: cat.label, color: cat.color),
+                  const SizedBox(height: 10),
+                  Text(
+                    age != null
+                        ? 'Edad estimada: $age años'
+                        : 'No fue posible estimar la edad',
+                    style: const TextStyle(color: AppColors.textMuted),
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

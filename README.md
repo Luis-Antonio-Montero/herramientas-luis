@@ -1,8 +1,20 @@
-# ITLA Multi App (Flutter)
+# TOOLBOX — Kit Multifunción (Flutter)
 
 Aplicación Flutter con 8 vistas que consumen distintas APIs públicas, hecha
 para la tarea del curso. Requiere **Flutter SDK** + **Visual Studio Code**
 (extensiones Flutter y Dart).
+
+## Concepto de diseño
+
+La app sigue un lenguaje visual propio llamado **"TOOLBOX"**: como la app es
+literalmente una caja de herramientas de utilidades, cada vista se presenta
+como una **ficha de catálogo de taller** numerada (N.01, N.02...), con una
+paleta oscura tipo taller nocturno, acento naranja "tool orange" (el naranja
+característico de las cajas de herramientas), tipografía técnica
+(Space Grotesk + JetBrains Mono para los códigos/datos) y detalles tipo
+"plano técnico" (esquinas de blueprint) en la portada. Esto reemplaza el
+Material Design genérico por algo con identidad propia y coherente en las
+8 vistas.
 
 ## Vistas incluidas
 

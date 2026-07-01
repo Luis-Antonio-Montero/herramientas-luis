@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
 /// -----------------------------------------------------------------------
@@ -67,26 +68,49 @@ class _WordpressScreenState extends State<WordpressScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Noticias WordPress'),
+        title: const Text('Noticias'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _load),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _load,
+        color: AppColors.amber,
+        backgroundColor: AppColors.surface,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
           children: [
+            const ToolHeader(
+              code: 'N.06 · WP REST API',
+              title: 'Últimas publicaciones',
+              subtitle:
+                  'Las 3 noticias más recientes del sitio WordPress '
+                  'configurado, con enlace a la nota original.',
+              accent: AppColors.teal,
+            ),
+            const SizedBox(height: 20),
             Center(
-              child: Image.network(
-                _logoUrl,
-                height: 60,
-                errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.language, size: 60),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Image.network(
+                  _logoUrl,
+                  height: 42,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.language_rounded, size: 42),
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-            if (_loading) const Center(child: CircularProgressIndicator()),
+            const SizedBox(height: 22),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.only(top: 20),
+                child: Center(
+                    child: CircularProgressIndicator(color: AppColors.amber)),
+              ),
             if (_error != null) ErrorMessage(message: _error!),
             ..._posts.map((p) {
               final post = p as Map<String, dynamic>;
@@ -94,35 +118,50 @@ class _WordpressScreenState extends State<WordpressScreen> {
               final excerpt = _stripHtml(post['excerpt']?['rendered'] ?? '');
               final link = post['link'] as String? ?? '';
 
-              return Card(
+              return Container(
                 margin: const EdgeInsets.only(bottom: 14),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title,
-                          style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      Text(
-                        excerpt,
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: () => _open(link),
-                          icon: const Icon(Icons.open_in_new),
-                          label: const Text('Visitar'),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.stroke),
+                ),
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.rss_feed_rounded,
+                            color: AppColors.teal, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(title,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, height: 1.25)),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      excerpt,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: AppColors.textMuted, height: 1.4),
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => _open(link),
+                        style: TextButton.styleFrom(
+                            foregroundColor: AppColors.teal),
+                        icon: const Icon(Icons.north_east_rounded, size: 16),
+                        label: const Text('VISITAR'),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             }),

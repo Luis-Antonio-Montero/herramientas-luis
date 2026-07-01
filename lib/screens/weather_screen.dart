@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
 class WeatherScreen extends StatefulWidget {
@@ -35,25 +36,28 @@ class _WeatherScreenState extends State<WeatherScreen> {
     }
   }
 
-  // Códigos WMO -> descripción e ícono simplificados.
   ({String desc, IconData icon}) _describe(int code) {
-    if (code == 0) return (desc: 'Cielo despejado', icon: Icons.wb_sunny);
-    if (code <= 2) return (desc: 'Parcialmente nublado', icon: Icons.wb_cloudy);
-    if (code == 3) return (desc: 'Nublado', icon: Icons.cloud);
-    if (code == 45 || code == 48) return (desc: 'Neblina', icon: Icons.foggy);
+    if (code == 0) return (desc: 'Cielo despejado', icon: Icons.wb_sunny_rounded);
+    if (code <= 2) {
+      return (desc: 'Parcialmente nublado', icon: Icons.wb_cloudy_rounded);
+    }
+    if (code == 3) return (desc: 'Nublado', icon: Icons.cloud_rounded);
+    if (code == 45 || code == 48) {
+      return (desc: 'Neblina', icon: Icons.foggy);
+    }
     if (code >= 51 && code <= 57) {
-      return (desc: 'Llovizna', icon: Icons.grain);
+      return (desc: 'Llovizna', icon: Icons.grain_rounded);
     }
     if (code >= 61 && code <= 67) {
-      return (desc: 'Lluvia', icon: Icons.umbrella);
+      return (desc: 'Lluvia', icon: Icons.umbrella_rounded);
     }
     if (code >= 80 && code <= 82) {
-      return (desc: 'Chubascos', icon: Icons.beach_access);
+      return (desc: 'Chubascos', icon: Icons.beach_access_rounded);
     }
     if (code >= 95) {
-      return (desc: 'Tormenta eléctrica', icon: Icons.thunderstorm);
+      return (desc: 'Tormenta eléctrica', icon: Icons.thunderstorm_rounded);
     }
-    return (desc: 'Condición variable', icon: Icons.cloud);
+    return (desc: 'Condición variable', icon: Icons.cloud_rounded);
   }
 
   @override
@@ -63,84 +67,110 @@ class _WeatherScreenState extends State<WeatherScreen> {
     final weatherCode = current?['weather_code'] as int?;
     final info = weatherCode != null ? _describe(weatherCode) : null;
     final today = DateTime.now();
-    final dateStr =
-        '${today.day.toString().padLeft(2, '0')}/${today.month.toString().padLeft(2, '0')}/${today.year}';
+    const meses = [
+      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+      'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
+    ];
+    final dateStr = '${today.day} de ${meses[today.month - 1]}, ${today.year}';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Clima en RD'),
+        title: const Text('Clima RD'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _load),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _load,
+        color: AppColors.amber,
+        backgroundColor: AppColors.surface,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
           children: [
-            if (_loading) const Center(child: CircularProgressIndicator()),
+            const ToolHeader(
+              code: 'N.04 · OPEN-METEO',
+              title: 'Clima en tiempo real',
+              subtitle:
+                  'Condiciones actuales para Santo Domingo, República '
+                  'Dominicana, actualizadas al instante.',
+              accent: Color(0xFFFFC24B),
+            ),
+            const SizedBox(height: 22),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.only(top: 40),
+                child: Center(
+                    child: CircularProgressIndicator(color: AppColors.amber)),
+              ),
             if (_error != null) ErrorMessage(message: _error!),
             if (!_loading && current != null && info != null)
-              Card(
-                elevation: 4,
-                color: Colors.lightBlue.shade50,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      const Text('Santo Domingo, República Dominicana',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
-                      Text(dateStr,
-                          style: TextStyle(color: Colors.grey.shade700)),
-                      const SizedBox(height: 16),
-                      Icon(info.icon, size: 90, color: Colors.orange.shade700),
-                      const SizedBox(height: 8),
-                      Text(info.desc,
-                          style: const TextStyle(
-                              fontSize: 20, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 10),
-                      Text(
-                        '${current['temperature_2m']}°C',
-                        style: const TextStyle(
-                            fontSize: 42, fontWeight: FontWeight.bold),
+              SpecCard(
+                padding: const EdgeInsets.all(26),
+                child: Column(
+                  children: [
+                    const Text('SANTO DOMINGO, RD',
+                        style: TextStyle(
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary)),
+                    const SizedBox(height: 4),
+                    Text(dateStr,
+                        style: const TextStyle(color: AppColors.textMuted)),
+                    const SizedBox(height: 18),
+                    Icon(info.icon, size: 84, color: const Color(0xFFFFC24B)),
+                    const SizedBox(height: 10),
+                    Text(info.desc,
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${current['temperature_2m']}°C',
+                      style: Theme.of(context)
+                          .textTheme
+                          .displayMedium
+                          ?.copyWith(fontSize: 52),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _StatChip(
+                          icon: Icons.water_drop_rounded,
+                          label: 'Humedad',
+                          value: '${current['relative_humidity_2m']}%',
+                        ),
+                        _StatChip(
+                          icon: Icons.air_rounded,
+                          label: 'Viento',
+                          value: '${current['wind_speed_10m']} km/h',
+                        ),
+                      ],
+                    ),
+                    if (daily != null) ...[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 18),
+                        child: Divider(height: 1),
                       ),
-                      const SizedBox(height: 12),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _InfoChip(
-                              icon: Icons.water_drop,
-                              label:
-                                  'Humedad: ${current['relative_humidity_2m']}%'),
-                          _InfoChip(
-                              icon: Icons.air,
-                              label:
-                                  'Viento: ${current['wind_speed_10m']} km/h'),
+                          _StatChip(
+                            icon: Icons.arrow_upward_rounded,
+                            label: 'Máxima',
+                            value:
+                                '${(daily['temperature_2m_max'] as List).first}°C',
+                            color: AppColors.danger,
+                          ),
+                          _StatChip(
+                            icon: Icons.arrow_downward_rounded,
+                            label: 'Mínima',
+                            value:
+                                '${(daily['temperature_2m_min'] as List).first}°C',
+                            color: AppColors.teal,
+                          ),
                         ],
                       ),
-                      if (daily != null) ...[
-                        const Divider(height: 32),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _InfoChip(
-                              icon: Icons.arrow_upward,
-                              label:
-                                  'Máx: ${(daily['temperature_2m_max'] as List).first}°C',
-                            ),
-                            _InfoChip(
-                              icon: Icons.arrow_downward,
-                              label:
-                                  'Mín: ${(daily['temperature_2m_min'] as List).first}°C',
-                            ),
-                          ],
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
           ],
@@ -150,17 +180,31 @@ class _WeatherScreenState extends State<WeatherScreen> {
   }
 }
 
-class _InfoChip extends StatelessWidget {
+class _StatChip extends StatelessWidget {
   final IconData icon;
   final String label;
-  const _InfoChip({required this.icon, required this.label});
+  final String value;
+  final Color color;
+
+  const _StatChip({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.color = AppColors.amber,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Chip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      backgroundColor: Colors.white,
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 22),
+        const SizedBox(height: 6),
+        Text(value,
+            style: const TextStyle(
+                fontWeight: FontWeight.w700, fontSize: 15)),
+        Text(label,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      ],
     );
   }
 }
