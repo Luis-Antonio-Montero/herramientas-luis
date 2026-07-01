@@ -7,6 +7,11 @@ import '../widgets/common_widgets.dart';
 /// -----------------------------------------------------------------------
 /// IMPORTANTE: Cambia [_baseUrl] por el sitio WordPress que publicaste en
 /// el foro del curso (debe tener la REST API habilitada en /wp-json).
+///
+/// Nota: raysaelectroindustrial.com (uno de los proyectos de Luis Montero)
+/// SÍ es WordPress, pero su sección de Blog aún no tiene artículos
+/// publicados. En cuanto publiques posts ahí, cambia _baseUrl a:
+///   'https://raysaelectroindustrial.com'
 /// -----------------------------------------------------------------------
 class WordpressScreen extends StatefulWidget {
   const WordpressScreen({super.key});
